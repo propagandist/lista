@@ -7,11 +7,12 @@ Lista が外へ送るものの一覧です。**配布元（Lista を配ってい
 | 送り先 | いつ | 送るもの | 止め方 |
 |---|---|---|---|
 | ログインのプロバイダ（`LISTA_OIDC_ISSUER_URI`） | 起動のとき（設定の取得）と、ログインのたび | ログインの手続きに要る値（クライアント ID・シークレット・認可コード） | 止められません（ログインに要る） |
-| `api.anthropic.com`（Anthropic PBC・米国） | 利用者が Outlook のメールから追加画面を開いたときだけ | メールの件名・差出人の表示名（無ければメールアドレス）・受信日時・本文の先頭 30,000 字 | `ANTHROPIC_API_KEY` を空にする |
+| AI のサーバー（`LISTA_AI_PROVIDER` で選んだもの。下を参照） | 利用者が Outlook のメールから追加画面を開いたときだけ | メールの件名・差出人の表示名（無ければメールアドレス）・受信日時・本文の先頭（OpenAI 互換の API は 3,000 字、Claude API は 30,000 字） | 選んだほうの URL か鍵を空にする |
 | ntfy のサーバー（`LISTA_NTFY_BASE_URL`） | 朝のまとめ・担当の知らせ・テスト送信のとき | 通知の本文（タスク名・相手・期限・サブタスク名・担当にした人の氏名・Lista の URL） | `LISTA_NTFY_BASE_URL` を空にする |
 | 各 PC の IP メッセンジャー（LAN の中・UDP 2425・暗号化なし） | 同上。在席の確認は 8〜18 時の毎時 | 通知の本文（同上）。在席の確認には Lista の名乗りだけ | ホストのネットワークで動かさない（同梱の compose の既定） |
 | PostgreSQL | 常に | Lista のすべてのデータ | — |
 
+- AI のサーバーは、`LISTA_AI_PROVIDER` が `openai-compatible` なら `LISTA_AI_OPENAI_BASE_URL` で設定したサーバー（組織で立てたローカル LLM など）、`anthropic` なら `api.anthropic.com`（Anthropic PBC・米国）です。組織の中に立てたサーバーを指せば、メールは組織の外へ出ません
 - AI へ送るものと送らないものの詳しい区別は [AI の下書き](ai.md) にあります
 - ntfy を自前で立てる場合、通知は自分のサーバーの外へ出ません。ntfy の設定で iPhone 向けの中継（`NTFY_UPSTREAM_BASE_URL`）を入れると、ntfy.sh へメッセージの ID のハッシュが渡ります。本文は渡りません。同梱の compose には入れていません
 - イメージの取得（`docker compose pull`）では、`ghcr.io`（GitHub）からダウンロードします
@@ -23,7 +24,7 @@ Lista が外へ送るものの一覧です。**配布元（Lista を配ってい
 | 配信元 | 読むもの | どこで |
 |---|---|---|
 | `cdn.jsdelivr.net` | Bootstrap（画面の部品）・Bootstrap Icons | すべての画面 |
-| `cdn.jsdelivr.net` | flatpickr（月を選ぶ部品） | 月の記録 |
+| `cdn.jsdelivr.net` | flatpickr（月と日付を選ぶ部品） | 月の記録・タスクの入力画面・休日 |
 | `cdnjs.cloudflare.com` | SortableJS（ドラッグで並べ替える部品） | タスクとテンプレートの入力画面・テンプレートの一覧 |
 | `appsforoffice.microsoft.com` | Office.js | Outlook のアドインの中だけ |
 

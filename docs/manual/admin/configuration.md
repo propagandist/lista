@@ -41,7 +41,13 @@
 
 | 変数 | 既定 | 意味 |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | 空 | Claude API の鍵。空なら AI を呼びません（[AI の下書き](ai.md)） |
+| `LISTA_AI_PROVIDER` | `anthropic` | 下書きに使う AI。`openai-compatible`（OpenAI 互換の API。ローカル LLM など）か `anthropic`（Claude API）。ほかの値なら Lista が起動しません（[AI の下書き](ai.md)） |
+| `LISTA_AI_OPENAI_BASE_URL` | 空 | OpenAI 互換の API の URL。`/chat/completions` の手前までを書きます（例: Ollama なら `http://192.0.2.10:11434/v1`）。空なら AI を呼びません |
+| `LISTA_AI_OPENAI_MODEL` | 空 | OpenAI 互換の API で使うモデルの名前。空なら AI を呼びません |
+| `LISTA_AI_OPENAI_API_KEY` | 空 | OpenAI 互換の API が鍵を求めるときだけ入れます |
+| `LISTA_AI_OPENAI_TIMEOUT` | `60s` | OpenAI 互換の API の応答を待つ時間 |
+| `LISTA_AI_OPENAI_MAX_BODY_LENGTH` | `3000` | OpenAI 互換の API へ送る本文の上限（字）。モデルの文脈長に収まる値にします（[AI の下書き](ai.md)） |
+| `ANTHROPIC_API_KEY` | 空 | Claude API の鍵。`LISTA_AI_PROVIDER` が `anthropic` のときに使います。空なら AI を呼びません |
 
 ## 動かし方
 
@@ -67,6 +73,6 @@
 | 添付の上限 | 1 ファイル 10 MB |
 | 月の記録の PDF | 同時に作るのは 2 つまで。30 秒で打ち切ります |
 | ログインのセッション | 操作が無いまま 3 時間で切れます |
-| AI のモデル | `claude-opus-5-5` |
+| Claude API のモデル | `claude-opus-5-5` |
 
 `LISTA_FLYWAY_IGNORE_MIGRATION_PATTERNS` は、DB の移行の検証で見逃すものを決める値です。既定（`*:future`）のままにしてください（[版上げ](upgrade.md)）。

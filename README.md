@@ -53,7 +53,7 @@ docker compose logs -f webapp   # 「Started WebApplicationKt」が出れば起�
 | 送り先 | いつ | 送るもの |
 |---|---|---|
 | ログインのプロバイダ（`LISTA_OIDC_ISSUER_URI`） | 起動のときとログインのたび | ログインの手続きに要る値 |
-| `api.anthropic.com`（Anthropic PBC・米国） | `ANTHROPIC_API_KEY` を入れ、Outlook のメールから追加画面を開いたときだけ | メールの件名・差出人の表示名（無ければメールアドレス）・受信日時・本文の先頭 30,000 字。宛先・CC・添付ファイルは送りません。鍵が空なら何も送りません |
+| AI のサーバー（`LISTA_AI_PROVIDER` で選んだもの。OpenAI 互換の API を持つローカル LLM などか、Claude API の `api.anthropic.com`（Anthropic PBC・米国）） | AI を設定し、Outlook のメールから追加画面を開いたときだけ | メールの件名・差出人の表示名（無ければメールアドレス）・受信日時・本文の先頭（OpenAI 互換の API は既定 3,000 字、Claude API は 30,000 字）。宛先・CC・添付ファイルは送りません。設定が空なら何も送りません |
 | ntfy のサーバー（`LISTA_NTFY_BASE_URL`） | 設定したときだけ。朝のまとめ・担当の知らせ | 通知の本文（タスク名・相手・期限など） |
 | 同じ LAN の IP メッセンジャー | 設定したときだけ（同梱の compose の既定では送りません） | 通知の本文と、在席の確認 |
 
@@ -61,12 +61,12 @@ docker compose logs -f webapp   # 「Started WebApplicationKt」が出れば起�
 
 ## 技術スタック
 
-- アプリ: Kotlin・Spring Boot 3・Thymeleaf・jOOQ・Flyway（Java 17 の JRE で動く）
+- アプリ: Kotlin・Spring Boot 4・Thymeleaf・jOOQ・Flyway（Java 25 の JRE で動く）
 - DB: PostgreSQL 18
 - ログイン: OpenID Connect（Spring Security の OAuth2 Client）
 - PDF: Typst（日本語フォントは BIZ UDPGothic）
-- AI: Claude API（Anthropic の Java SDK）
-- イメージ: `eclipse-temurin:17-jre-noble`（Ubuntu 24.04）の上に、実行可能 jar と Typst の CLI を置いている
+- AI: OpenAI 互換の API（ローカル LLM など）か、Claude API（Anthropic の Java SDK）
+- イメージ: `eclipse-temurin:25-jre-noble`（Ubuntu 24.04）の上に、実行可能 jar と Typst の CLI を置いている
 
 画面・通知・マニュアルは日本語だけです。時刻は日本時間（`Asia/Tokyo`）で扱います。
 

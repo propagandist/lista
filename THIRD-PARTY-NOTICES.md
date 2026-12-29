@@ -2,14 +2,14 @@
 
 `ghcr.io/propagandist/lista` のイメージに含まれる、PROPAGANDIST 株式会社 以外が権利を持つソフトウェアの一覧です。それぞれのライセンスに従います。[LICENSE](LICENSE) の制限は、ここに挙げたソフトウェアには掛かりません（LICENSE 第 5 条）。
 
-この一覧は、公開する版のイメージから作ります（[docs/release-check.md](docs/release-check.md)）。★ 下書きは 0.9.1 の中身で作った。公開する版のイメージで作り直す
+この一覧は、公開する版のイメージから作ります（[docs/release-check.md](docs/release-check.md)）。この版は 0.14.0 の中身で作りました。
 
 ## OS と Java の実行環境
 
-イメージは `eclipse-temurin:17-jre-noble`（Ubuntu 24.04 と Eclipse Temurin 17 の JRE）の上に作っています。
+イメージは `eclipse-temurin:25-jre-noble`（Ubuntu 24.04 と Eclipse Temurin 25 の JRE）の上に作っています。
 
 - **Ubuntu のパッケージ**: ライセンスは、イメージの `/usr/share/doc/<パッケージ>/copyright` にあります。ソースコードは Ubuntu のアーカイブ（`apt-get source`）から取得できます
-- **Eclipse Temurin 17 の JRE**: GPL-2.0 with Classpath Exception です。ライセンスと同梱物の表示は `/opt/java/openjdk/legal/` にあります。ソースコードは Eclipse Adoptium（https://adoptium.net/）から取得できます
+- **Eclipse Temurin 25 の JRE**: GPL-2.0 with Classpath Exception です。ライセンスと同梱物の表示は `/opt/java/openjdk/legal/` にあります。ソースコードは Eclipse Adoptium（https://adoptium.net/）から取得できます
 
 ## Typst（月の記録の PDF）
 
@@ -133,111 +133,127 @@
 
 イメージの `/opt/lista/app.jar` の中に、元の jar のまま入っています（`BOOT-INF/lib/`）。各 jar の `META-INF/` に、ライセンスと NOTICE があります。ソースコードは Maven Central の同じ座標の `-sources.jar` か、各プロジェクトのリポジトリから取得できます。
 
-#### Apache-2.0（74 件）
+#### Apache-2.0（98 件）
 
 - `com.fasterxml.jackson.core:jackson-annotations:2.21`
-- `com.fasterxml.jackson.core:jackson-core:2.21.4`
-- `com.fasterxml.jackson.core:jackson-databind:2.21.4`
-- `com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.21.4`
-- `com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.21.4`
-- `com.fasterxml.jackson.module:jackson-module-kotlin:2.21.4`
-- `com.fasterxml.jackson.module:jackson-module-parameter-names:2.21.4`
-- `com.fasterxml:classmate:1.7.3`
+- `com.fasterxml.jackson.core:jackson-core:2.21.9`
+- `com.fasterxml.jackson.core:jackson-databind:2.21.9`
+- `com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.21.9`
+- `com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.21.9`
+- `com.fasterxml.jackson.module:jackson-module-kotlin:2.21.9`
+- `com.fasterxml:classmate:1.8.0`
 - `com.github.stephenc.jcip:jcip-annotations:1.0-1`
 - `com.github.victools:jsonschema-generator:4.38.0`
 - `com.github.victools:jsonschema-module-jackson:4.38.0`
 - `com.github.victools:jsonschema-module-swagger-2:4.38.0`
 - `com.google.errorprone:error_prone_annotations:2.50.0`
-- `com.nimbusds:content-type:2.2`
+- `com.nimbusds:content-type:2.3`
 - `com.nimbusds:lang-tag:1.7`
-- `com.nimbusds:nimbus-jose-jwt:9.37.4`
-- `com.nimbusds:oauth2-oidc-sdk:9.43.6`
+- `com.nimbusds:nimbus-jose-jwt:10.9.1`
+- `com.nimbusds:oauth2-oidc-sdk:11.38.2`
 - `com.squareup.okhttp3:okhttp:4.12.0`
 - `com.squareup.okio:okio-jvm:3.6.0`
-- `com.zaxxer:HikariCP:6.3.3`
+- `com.zaxxer:HikariCP:7.1.0`
+- `commons-logging:commons-logging:1.4.0`
 - `io.github.oshai:kotlin-logging-jvm:7.0.13`
-- `io.micrometer:micrometer-commons:1.15.12`
-- `io.micrometer:micrometer-core:1.15.12`
-- `io.micrometer:micrometer-jakarta9:1.15.12`
-- `io.micrometer:micrometer-observation:1.15.12`
+- `io.micrometer:micrometer-commons:1.18.1`
+- `io.micrometer:micrometer-core:1.18.1`
+- `io.micrometer:micrometer-jakarta9:1.18.1`
+- `io.micrometer:micrometer-observation:1.18.1`
 - `io.r2dbc:r2dbc-spi:1.0.0.RELEASE`
 - `io.swagger.core.v3:swagger-annotations:2.2.50`
-- `jakarta.validation:jakarta.validation-api:3.0.2`
-- `net.minidev:accessors-smart:2.5.2`
-- `net.minidev:json-smart:2.5.2`
-- `org.apache.tomcat.embed:tomcat-embed-core:10.1.55`
-- `org.apache.tomcat.embed:tomcat-embed-el:10.1.55`
-- `org.apache.tomcat.embed:tomcat-embed-websocket:10.1.55`
-- `org.attoparser:attoparser:2.0.7.RELEASE`
-- `org.flywaydb:flyway-core:11.20.3`
-- `org.flywaydb:flyway-database-postgresql:11.20.3`
-- `org.hibernate.validator:hibernate-validator:8.0.3.Final`
+- `jakarta.validation:jakarta.validation-api:3.1.1`
+- `net.minidev:accessors-smart:2.6.1`
+- `net.minidev:json-smart:2.6.1`
+- `org.apache.tomcat.embed:tomcat-embed-core:11.0.30`
+- `org.apache.tomcat.embed:tomcat-embed-el:11.0.30`
+- `org.apache.tomcat.embed:tomcat-embed-websocket:11.0.30`
+- `org.attoparser:attoparser:2.0.10.RELEASE`
+- `org.flywaydb:flyway-core:12.11.0`
+- `org.flywaydb:flyway-database-postgresql:12.11.0`
+- `org.hibernate.validator:hibernate-validator:9.1.6.Final`
 - `org.jboss.logging:jboss-logging:3.6.3.Final`
-- `org.jetbrains.kotlin:kotlin-reflect:2.2.20`
-- `org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.20`
-- `org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.20`
-- `org.jetbrains.kotlin:kotlin-stdlib:2.2.20`
+- `org.jetbrains.kotlin:kotlin-reflect:2.4.21`
+- `org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.21`
+- `org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.21`
+- `org.jetbrains.kotlin:kotlin-stdlib:2.4.21`
 - `org.jetbrains:annotations:13.0`
-- `org.jooq:jooq:3.19.26`
-- `org.springframework.boot:spring-boot-actuator-autoconfigure:3.5.16`
-- `org.springframework.boot:spring-boot-actuator:3.5.16`
-- `org.springframework.boot:spring-boot-autoconfigure:3.5.16`
-- `org.springframework.boot:spring-boot-jarmode-tools:3.5.16`
-- `org.springframework.boot:spring-boot:3.5.16`
-- `org.springframework.data:spring-data-commons:3.5.13`
-- `org.springframework.security:spring-security-config:6.5.11`
-- `org.springframework.security:spring-security-core:6.5.11`
-- `org.springframework.security:spring-security-crypto:6.5.11`
-- `org.springframework.security:spring-security-oauth2-client:6.5.11`
-- `org.springframework.security:spring-security-oauth2-core:6.5.11`
-- `org.springframework.security:spring-security-oauth2-jose:6.5.11`
-- `org.springframework.security:spring-security-web:6.5.11`
-- `org.springframework.session:spring-session-core:3.5.7`
-- `org.springframework.session:spring-session-jdbc:3.5.7`
-- `org.springframework:spring-aop:6.2.19`
-- `org.springframework:spring-beans:6.2.19`
-- `org.springframework:spring-context:6.2.19`
-- `org.springframework:spring-core:6.2.19`
-- `org.springframework:spring-expression:6.2.19`
-- `org.springframework:spring-jcl:6.2.19`
-- `org.springframework:spring-jdbc:6.2.19`
-- `org.springframework:spring-tx:6.2.19`
-- `org.springframework:spring-web:6.2.19`
-- `org.springframework:spring-webmvc:6.2.19`
-- `org.thymeleaf.extras:thymeleaf-extras-springsecurity6:3.1.5.RELEASE`
-- `org.thymeleaf:thymeleaf-spring6:3.1.5.RELEASE`
-- `org.thymeleaf:thymeleaf:3.1.5.RELEASE`
-- `org.unbescape:unbescape:1.1.6.RELEASE`
-- `org.yaml:snakeyaml:2.4`
+- `org.jooq:jooq:3.21.10`
+- `org.jspecify:jspecify:1.0.1`
+- `org.springframework.boot:spring-boot-actuator-autoconfigure:4.2.1`
+- `org.springframework.boot:spring-boot-actuator:4.2.1`
+- `org.springframework.boot:spring-boot-autoconfigure:4.2.1`
+- `org.springframework.boot:spring-boot-flyway:4.2.1`
+- `org.springframework.boot:spring-boot-health:4.2.1`
+- `org.springframework.boot:spring-boot-http-converter:4.2.1`
+- `org.springframework.boot:spring-boot-jackson:4.2.1`
+- `org.springframework.boot:spring-boot-jarmode-tools:4.2.1`
+- `org.springframework.boot:spring-boot-jdbc:4.2.1`
+- `org.springframework.boot:spring-boot-jooq:4.2.1`
+- `org.springframework.boot:spring-boot-micrometer-metrics:4.2.1`
+- `org.springframework.boot:spring-boot-micrometer-observation:4.2.1`
+- `org.springframework.boot:spring-boot-persistence:4.2.1`
+- `org.springframework.boot:spring-boot-security-oauth2-client:4.2.1`
+- `org.springframework.boot:spring-boot-security:4.2.1`
+- `org.springframework.boot:spring-boot-servlet:4.2.1`
+- `org.springframework.boot:spring-boot-session-jdbc:4.2.1`
+- `org.springframework.boot:spring-boot-session:4.2.1`
+- `org.springframework.boot:spring-boot-sql:4.2.1`
+- `org.springframework.boot:spring-boot-thymeleaf:4.2.1`
+- `org.springframework.boot:spring-boot-tomcat:4.2.1`
+- `org.springframework.boot:spring-boot-transaction:4.2.1`
+- `org.springframework.boot:spring-boot-validation:4.2.1`
+- `org.springframework.boot:spring-boot-web-server:4.2.1`
+- `org.springframework.boot:spring-boot-webmvc:4.2.1`
+- `org.springframework.boot:spring-boot:4.2.1`
+- `org.springframework.data:spring-data-commons:4.2.1`
+- `org.springframework.security:spring-security-config:7.2.1`
+- `org.springframework.security:spring-security-core:7.2.1`
+- `org.springframework.security:spring-security-crypto:7.2.1`
+- `org.springframework.security:spring-security-oauth2-client:7.2.1`
+- `org.springframework.security:spring-security-oauth2-core:7.2.1`
+- `org.springframework.security:spring-security-oauth2-jose:7.2.1`
+- `org.springframework.security:spring-security-web:7.2.1`
+- `org.springframework.session:spring-session-core:4.2.0`
+- `org.springframework.session:spring-session-jdbc:4.2.0`
+- `org.springframework:spring-aop:7.1.1`
+- `org.springframework:spring-beans:7.1.1`
+- `org.springframework:spring-context:7.1.1`
+- `org.springframework:spring-core:7.1.1`
+- `org.springframework:spring-expression:7.1.1`
+- `org.springframework:spring-jdbc:7.1.1`
+- `org.springframework:spring-tx:7.1.1`
+- `org.springframework:spring-web:7.1.1`
+- `org.springframework:spring-webmvc:7.1.1`
+- `org.thymeleaf.extras:thymeleaf-extras-springsecurity6:3.1.7.RELEASE`
+- `org.thymeleaf:thymeleaf-spring6:3.1.7.RELEASE`
+- `org.thymeleaf:thymeleaf:3.1.7.RELEASE`
+- `org.unbescape:unbescape:1.1.8.RELEASE`
+- `org.yaml:snakeyaml:2.7`
+- `tools.jackson.core:jackson-core:3.1.9`
+- `tools.jackson.core:jackson-databind:3.1.9`
+- `tools.jackson.module:jackson-module-kotlin:3.1.9`
 
 #### BSD-2-Clause（1 件）
 
-- `org.postgresql:postgresql:42.7.14`
+- `org.postgresql:postgresql:42.7.15`
 
 #### BSD-3-Clause（1 件）
 
-- `org.ow2.asm:asm:9.7.1`
-
-#### CC0-1.0（1 件）
-
-- `org.latencyutils:LatencyUtils:2.0.3`
+- `org.ow2.asm:asm:9.11.1`
 
 #### CC0-1.0 または BSD-2-Clause（二者択一）（1 件）
 
 - `org.hdrhistogram:HdrHistogram:2.2.2`
 
-#### EPL-2.0（1 件）
-
-- `org.aspectj:aspectjweaver:1.9.25.1`
-
 #### EPL-2.0 または GPL-2.0 with Classpath Exception（二者択一）（1 件）
 
-- `jakarta.annotation:jakarta.annotation-api:2.1.1`
+- `jakarta.annotation:jakarta.annotation-api:3.0.0`
 
 #### EPL-2.0 または LGPL-2.1（二者択一）（2 件）
 
-- `ch.qos.logback:logback-classic:1.5.34`
-- `ch.qos.logback:logback-core:1.5.34`
+- `ch.qos.logback:logback-classic:1.6.8`
+- `ch.qos.logback:logback-core:1.6.8`
 
 #### MIT（7 件）
 
@@ -246,8 +262,8 @@
 - `com.anthropic:anthropic-java:2.71.0`
 - `com.standardwebhooks:standardwebhooks:1.2.0`
 - `org.checkerframework:checker-qual:3.55.1`
-- `org.slf4j:jul-to-slf4j:2.0.18`
-- `org.slf4j:slf4j-api:2.0.18`
+- `org.slf4j:jul-to-slf4j:2.0.20`
+- `org.slf4j:slf4j-api:2.0.20`
 
 #### MIT-0（1 件）
 

@@ -35,6 +35,7 @@ Lista を自分の組織で動かす人のためのガイドです。
 11. [設定の一覧](admin/configuration.md)
 12. [セキュリティ上の注意](admin/security.md)
 13. [困ったとき（管理者向け）](admin/troubleshooting.md)
+14. [コンテナの PaaS で動かす](admin/paas.md)（配布元では動作を確かめていません）
 
 同梱のファイル:
 

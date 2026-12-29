@@ -83,4 +83,4 @@ IP メッセンジャーで誰も「在席」にならないとき:
 
 ### 動いている版を知りたい
 
-画面のいちばん下（フッター）に出ます。イメージの版は `docker image inspect ghcr.io/propagandist/lista:<版> --format '{{ index .Config.Labels "org.opencontainers.image.version" }}'` でも見られます。
+画面のいちばん下（フッター）の左に、`Lista <版>` の形で出ます。イメージの版は `docker image inspect ghcr.io/propagandist/lista:<版> --format '{{ index .Config.Labels "org.opencontainers.image.version" }}'` でも見られます。
