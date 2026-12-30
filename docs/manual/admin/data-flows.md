@@ -15,7 +15,8 @@ Lista が外へ送るものの一覧です。**配布元（Lista を配ってい
 - AI のサーバーは、`LISTA_AI_PROVIDER` が `openai-compatible` なら `LISTA_AI_OPENAI_BASE_URL` で設定したサーバー（組織で立てたローカル LLM など）、`anthropic` なら `api.anthropic.com`（Anthropic PBC・米国）です。組織の中に立てたサーバーを指せば、メールは組織の外へ出ません
 - AI へ送るものと送らないものの詳しい区別は [AI の下書き](ai.md) にあります
 - ntfy を自前で立てる場合、通知は自分のサーバーの外へ出ません。ntfy の設定で iPhone 向けの中継（`NTFY_UPSTREAM_BASE_URL`）を入れると、ntfy.sh へメッセージの ID のハッシュが渡ります。本文は渡りません。同梱の compose には入れていません
-- イメージの取得（`docker compose pull`）では、`ghcr.io`（GitHub）からダウンロードします
+- イメージの取得（`docker compose pull`）では、`ghcr.io`（GitHub）からダウンロードします。PostgreSQL と ntfy のイメージは Docker Hub からです
+- [お試し版](trial.md) のログインは、同じ PC の中の見本のサーバー（Dex。イメージは `ghcr.io` から）で行います。外のログインのプロバイダへは繋ぎません
 
 ## 利用者のブラウザが読みに行くもの
 

@@ -22,23 +22,25 @@ Lista を使う人のためのガイドです。
 
 Lista を自分の組織で動かす人のためのガイドです。
 
-1. [構成と必要なもの](admin/requirements.md)
-2. [最短の起動](admin/quickstart.md)
-3. [ログインの設定](admin/oidc.md)
-4. [リバースプロキシと https](admin/reverse-proxy.md)
-5. [通知の設定](admin/notifications.md)
-6. [Outlook アドイン](admin/outlook-addin.md)
-7. [AI の下書き](admin/ai.md)
-8. [データの送り先](admin/data-flows.md)
-9. [バックアップと復元](admin/backup.md)
-10. [版上げ](admin/upgrade.md)
-11. [設定の一覧](admin/configuration.md)
-12. [セキュリティ上の注意](admin/security.md)
-13. [困ったとき（管理者向け）](admin/troubleshooting.md)
-14. [コンテナの PaaS で動かす](admin/paas.md)（配布元では動作を確かめていません）
+1. [まず試す（お試し版）](admin/trial.md)
+2. [構成と必要なもの](admin/requirements.md)
+3. [最短の起動](admin/quickstart.md)
+4. [ログインの設定](admin/oidc.md)
+5. [リバースプロキシと https](admin/reverse-proxy.md)
+6. [通知の設定](admin/notifications.md)
+7. [Outlook アドイン](admin/outlook-addin.md)
+8. [AI の下書き](admin/ai.md)
+9. [データの送り先](admin/data-flows.md)
+10. [バックアップと復元](admin/backup.md)
+11. [版上げ](admin/upgrade.md)
+12. [設定の一覧](admin/configuration.md)
+13. [セキュリティ上の注意](admin/security.md)
+14. [困ったとき（管理者向け）](admin/troubleshooting.md)
+15. [コンテナの PaaS で動かす](admin/paas.md)（配布元では動作を確かめていません）
 
 同梱のファイル:
 
+- [compose.trial.yaml](files/compose.trial.yaml): 設定なしで、1 台の PC の中だけで試すためのファイル
 - [compose.yaml](files/compose.yaml): Lista と PostgreSQL（と、任意で ntfy）を動かす Docker Compose のファイル
 - [compose.ipmsg.yaml](files/compose.ipmsg.yaml): IP メッセンジャーの在席を使うときに重ねるファイル
 - [lista.env.example](files/lista.env.example): `.env` のひな形
