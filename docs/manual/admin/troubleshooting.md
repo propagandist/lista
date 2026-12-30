@@ -8,6 +8,8 @@ docker compose logs --tail 200 webapp
 
 利用者からの問い合わせ（チェックできない、通知が来ないなど）は、[利用者ガイドの困ったとき](../user/faq.md) も見てください。
 
+お試し版で困ったときは、[まず試す](trial.md) の「うまくいかないとき」を見てください。
+
 ## 起動しない
 
 ### `required variable ... is missing a value` と出て、何も起動しない

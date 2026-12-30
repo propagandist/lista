@@ -20,14 +20,32 @@ PROPAGANDIST 株式会社 の社内では、毎月の事務作業を 1 枚の Ex
 
 ## 使い方
 
+### まず試す
+
+Docker（Compose 2.23.1 以上）だけで試せます。ログインのプロバイダへの登録も、設定も要りません。
+
+```sh
+git clone https://github.com/propagandist/lista.git
+cd lista
+docker compose -f compose.trial.yaml up -d --wait
+```
+
+同じ PC のブラウザで http://localhost:8080 を開き、「お試し版にログイン」を押して、パスワードに `lista` と入れます。ホームの「見本のテンプレートを入れる」を押すと、今月の仕事が並びます。
+
+**お試し版は、動かした PC の中だけで使うものです。** パスワードが公開されているので、本番には使わないでください。消し方と、うまくいかないときの見方は [まず試す（お試し版）](docs/manual/admin/trial.md) にあります。
+
+### 自分の組織で使う
+
 用意するものは、Docker（Compose v2）と、OpenID Connect のログインのプロバイダ（Microsoft Entra ID・Keycloak など）です。Lista はパスワードを持たず、ログインをプロバイダに任せます。
+
+お試し版が動いているときは、先に `docker compose -f compose.trial.yaml stop` で止めてください（同じポートを使います）。
 
 1. プロバイダに Lista をクライアントとして登録します。手元で試すなら、リダイレクト URI は `http://localhost:8080/login/oauth2/code/oidc` です（[ログインの設定](docs/manual/admin/oidc.md)）
 2. 次のとおり起動します
 
 ```sh
 git clone https://github.com/propagandist/lista.git
-cd lista
+cd lista   # お試し版で clone 済みなら、ここから
 cp lista.env.example .env
 chmod 600 .env
 # .env を開き、LISTA_VERSION・DB_PASSWORD・LISTA_BASE_URL・LISTA_OIDC_*・LISTA_INITIAL_ACCOUNT_EMAIL を入れる
@@ -41,7 +59,7 @@ docker compose logs -f webapp   # 「Started WebApplicationKt」が出れば起�
 
 ほかの人の PC から使うときは、https のリバースプロキシを前に置きます。ログインの Cookie に `Secure` を付けているので、`localhost` 以外の http ではログインできません。詳しい手順はマニュアルにあります。
 
-- [導入・運用ガイド](docs/manual/README.md): 最短の起動・ログインの設定・リバースプロキシ・通知（IP メッセンジャー・ntfy）・Outlook アドイン・バックアップ・版上げ・困ったとき
+- [導入・運用ガイド](docs/manual/README.md): お試し版・最短の起動・ログインの設定・リバースプロキシ・通知（IP メッセンジャー・ntfy）・Outlook アドイン・バックアップ・版上げ・困ったとき
 - [利用者ガイド](docs/manual/user/overview.md): 画面の使い方
 
 同じマニュアルは、動いている Lista の「使い方」からも読めます。

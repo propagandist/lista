@@ -1,0 +1,144 @@
+# Lista のお試し版（導入・運用ガイド: docs/manual/admin/trial.md）. 設定なしで、この PC の中だけで動かす
+#
+# 使い方（Docker Compose 2.23.1 以上. .env は要らない）:
+#   始める: docker compose -f compose.trial.yaml up -d --wait
+#           http://localhost:8080 を開き、admin@example.com（パスワード: lista）でログインする
+#   消す:   docker compose -f compose.trial.yaml down -v   （入れたデータごと消える）
+#
+# ★ 本番に使わない. ログインのパスワードは、このファイルを読める人なら誰でも知っている.
+#   そのため、どのポートも 127.0.0.1（この PC の中）にだけ出す. ほかの PC へ出すように書き換えない
+# - 本番の compose.yaml とは、名前もデータの置き場所も別. 同じフォルダーに置いても混ざらない
+# - 8080 か 5556 がほかのアプリに使われていたら、LISTA_TRIAL_PORT・LISTA_TRIAL_LOGIN_PORT で変える
+name: lista-trial
+
+services:
+  webapp:
+    # ★ 版はリリースのときに上げる（配布元の Release ワークフローが、出す版と同じかを確かめる）
+    image: ghcr.io/propagandist/lista:0.15.0
+    # login と同じネットワークで動かす. ログインの URL（http://localhost:5556/dex）が、ブラウザからも Lista からも同じになる
+    network_mode: "service:login"
+    depends_on:
+      login:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/lista
+      DB_USERNAME: lista
+      DB_PASSWORD: lista-trial
+      LISTA_BASE_URL: http://localhost:${LISTA_TRIAL_PORT:-8080}
+      LISTA_OIDC_ISSUER_URI: http://localhost:${LISTA_TRIAL_LOGIN_PORT:-5556}/dex
+      LISTA_OIDC_CLIENT_ID: lista-trial
+      LISTA_OIDC_CLIENT_SECRET: lista-trial
+      LISTA_OIDC_LOGIN_LABEL: お試し版にログイン
+      LISTA_INITIAL_ACCOUNT_EMAIL: admin@example.com
+      LISTA_IPMSG_LISTEN: "false"
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx384m -XX:+UseSerialGC
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      timeout: 3s
+      # 遅い PC でも待ちきれるように、5 分まで待つ（db も同じ）
+      retries: 100
+
+  # お試し用のログインのサーバー（Dex）. 本番では、会社の Microsoft Entra ID や Keycloak などを使う
+  login:
+    image: ghcr.io/dexidp/dex:v2.46.1@sha256:65b72ca0f4b0bf6d4ada84ec21da8851782563404ac7b8f926923d27ceced9ab
+    command: ["dex", "serve", "/etc/dex/lista-trial.yaml"]
+    configs:
+      - source: login
+        target: /etc/dex/lista-trial.yaml
+      - source: login-page
+        target: /srv/dex/web/templates/password.html
+    ports:
+      - "127.0.0.1:${LISTA_TRIAL_PORT:-8080}:8080"
+      - "127.0.0.1:${LISTA_TRIAL_LOGIN_PORT:-5556}:${LISTA_TRIAL_LOGIN_PORT:-5556}"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:${LISTA_TRIAL_LOGIN_PORT:-5556}/dex/.well-known/openid-configuration"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: lista
+      POSTGRES_USER: lista
+      POSTGRES_PASSWORD: lista-trial
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lista -d lista"]
+      interval: 2s
+      timeout: 3s
+      retries: 150
+
+volumes:
+  pgdata:
+
+configs:
+  login:
+    # $$ は $ 1 つの意味（compose の書き方）. パスワードはどちらも lista
+    content: |
+      issuer: http://localhost:${LISTA_TRIAL_LOGIN_PORT:-5556}/dex
+      storage:
+        type: memory
+      web:
+        http: 0.0.0.0:${LISTA_TRIAL_LOGIN_PORT:-5556}
+      # 指定しないと組み込みの画面が使われ、下の日本語のログインの画面が効かない
+      frontend:
+        dir: /srv/dex/web
+      oauth2:
+        skipApprovalScreen: true
+      enablePasswordDB: true
+      staticClients:
+        - id: lista-trial
+          name: Lista
+          secret: lista-trial
+          redirectURIs:
+            - http://localhost:${LISTA_TRIAL_PORT:-8080}/login/oauth2/code/oidc
+      staticPasswords:
+        - email: admin@example.com
+          username: 見本 管理者
+          userID: trial-admin
+          hash: "$$2b$$10$$tIQB1.jmKFUKTnnPLP5db.wFh5Q/FWQqz4SvsBWr3.BEpcuP2Sa1."
+        - email: user@example.com
+          username: 見本 利用者
+          userID: trial-user
+          hash: "$$2b$$10$$tIQB1.jmKFUKTnnPLP5db.wFh5Q/FWQqz4SvsBWr3.BEpcuP2Sa1."
+  login-page:
+    content: |
+      <!DOCTYPE html>
+      <html lang="ja">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Lista お試し版のログイン</title>
+        <style>
+          body { font-family: system-ui, sans-serif; line-height: 1.7; color: #212529; background: #f3f5f9; margin: 0; padding: 3rem 1rem; }
+          main { max-width: 24rem; margin: 0 auto; padding: 2rem; background: #fff; border: 1px solid #dee2e6; border-radius: .5rem; }
+          h1 { font-size: 1.25rem; margin: 0 0 1rem; }
+          label { display: block; margin-top: 1rem; }
+          input, button { box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; border: 1px solid #adb5bd; border-radius: .375rem; }
+          button { margin-top: 1.5rem; color: #fff; background: #0d6efd; border-color: #0d6efd; cursor: pointer; }
+          .error { color: #b02a37; }
+          .note { margin: 1.5rem 0 0; font-size: .875rem; color: #495057; }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>Lista お試し版のログイン</h1>
+          <form method="post" action="{{ .PostURL }}">
+            {{ if .Invalid }}<p class="error" role="alert">メールアドレスかパスワードが違います。</p>{{ end }}
+            <label for="login">メールアドレス</label>
+            <input id="login" name="login" type="text" required value="{{ if .Username }}{{ .Username }}{{ else }}admin@example.com{{ end }}">
+            <label for="password">パスワード（lista と入れてください）</label>
+            <input id="password" name="password" type="password" required autofocus>
+            <button type="submit">ログイン</button>
+          </form>
+          <p class="note">この画面は、お試し版だけのものです。本番では、会社で使っている Microsoft Entra ID などのログインの画面が出ます。</p>
+        </main>
+      </body>
+      </html>
