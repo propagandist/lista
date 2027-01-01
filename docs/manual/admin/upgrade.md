@@ -25,6 +25,15 @@
 - 版を飛ばして上げてもかまいません。間の版の表の変更も、順に当たります
 - `.env` を書き換えたのに作り直されないときは、`docker compose up -d --force-recreate webapp` を打ちます
 
+## 同梱の入口や ntfy を使っているとき
+
+Caddy と ntfy の版は、`compose.yaml` に書いてあります。新しくするときは、`compose.yaml` と `Caddyfile` を新しい版のものに置き換え（`.env` はそのまま）、次を打ちます。
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
 ## 前の版に戻す
 
 **表の変更は戻りません。** 新しい版が表を変えたあとに、前の版をそのまま起動すると、動かないことがあります。戻すときは、手順 3 で取ったバックアップから戻します。

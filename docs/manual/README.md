@@ -41,8 +41,11 @@ Lista を自分の組織で動かす人のためのガイドです。
 同梱のファイル:
 
 - [compose.trial.yaml](files/compose.trial.yaml): 設定なしで、1 台の PC の中だけで試すためのファイル
-- [compose.yaml](files/compose.yaml): Lista と PostgreSQL（と、任意で ntfy）を動かす Docker Compose のファイル
+- [compose.yaml](files/compose.yaml): Lista と PostgreSQL（と、任意で ntfy・https の入口）を動かす Docker Compose のファイル
 - [compose.ipmsg.yaml](files/compose.ipmsg.yaml): IP メッセンジャーの在席を使うときに重ねるファイル
+- [Caddyfile](files/Caddyfile): 同梱の https の入口を使うときに、compose.yaml の隣に置くファイル
 - [lista.env.example](files/lista.env.example): `.env` のひな形
+- [setup.sh](files/setup.sh): 質問に答えると `.env` を作り、起動の前に設定の間違いを調べるスクリプト
+- [entra-register.sh](files/entra-register.sh): Microsoft Entra ID に Lista を登録するスクリプト
 
 このガイドは、Lista の画面の「使い方」からも開けます。

@@ -36,28 +36,32 @@ docker compose -f compose.trial.yaml up -d --wait
 
 ### 自分の組織で使う
 
-用意するものは、Docker（Compose v2）と、OpenID Connect のログインのプロバイダ（Microsoft Entra ID・Keycloak など）です。Lista はパスワードを持たず、ログインをプロバイダに任せます。
+用意するものは、Docker（Compose v2）と、OpenID Connect のログインのプロバイダ（Microsoft Entra ID・Google Workspace・Keycloak など）です。Lista はパスワードを持たず、ログインをプロバイダに任せます。
 
 お試し版が動いているときは、先に `docker compose -f compose.trial.yaml stop` で止めてください（同じポートを使います）。
 
-1. プロバイダに Lista をクライアントとして登録します。手元で試すなら、リダイレクト URI は `http://localhost:8080/login/oauth2/code/oidc` です（[ログインの設定](docs/manual/admin/oidc.md)）
-2. 次のとおり起動します
+1. 次のとおり打ち、質問に答えます。途中で、プロバイダに Lista を登録するところがあります（[ログインの設定](docs/manual/admin/oidc.md)）。終わると設定のファイル（`.env`）ができ、間違いが無いかも調べます
 
 ```sh
 git clone https://github.com/propagandist/lista.git
 cd lista   # お試し版で clone 済みなら、ここから
-cp lista.env.example .env
-chmod 600 .env
-# .env を開き、LISTA_VERSION・DB_PASSWORD・LISTA_BASE_URL・LISTA_OIDC_*・LISTA_INITIAL_ACCOUNT_EMAIL を入れる
+sh setup.sh
+```
+
+2. 起動します
+
+```sh
 docker compose up -d
 docker compose logs -f webapp   # 「Started WebApplicationKt」が出れば起動済み
 ```
 
-3. 同じマシンのブラウザで http://localhost:8080/ を開き、`LISTA_INITIAL_ACCOUNT_EMAIL` の人でログインします
+3. 同じマシンのブラウザで http://localhost:8080/ を開き、質問で答えた「最初にログインする人」でログインします
 
-`LISTA_VERSION` には、[Releases](https://github.com/propagandist/lista/releases) に出ている版を入れます。
+スクリプトを使わず、`lista.env.example` を写して自分で書くこともできます（[最短の起動](docs/manual/admin/quickstart.md)）。
 
-ほかの人の PC から使うときは、https のリバースプロキシを前に置きます。ログインの Cookie に `Secure` を付けているので、`localhost` 以外の http ではログインできません。詳しい手順はマニュアルにあります。
+**ほかの人の PC から使うときは、https の入口が要ります。** `localhost` 以外の http ではログインできません。入口が無ければ、同梱の Caddy を `.env` で有効にできます。すでに nginx や NAS の機能などがあれば、それを使えます（[リバースプロキシと https](docs/manual/admin/reverse-proxy.md)）。
+
+詳しい手順はマニュアルにあります。
 
 - [導入・運用ガイド](docs/manual/README.md): お試し版・最短の起動・ログインの設定・リバースプロキシ・通知（IP メッセンジャー・ntfy）・Outlook アドイン・バックアップ・版上げ・困ったとき
 - [利用者ガイド](docs/manual/user/overview.md): 画面の使い方
@@ -74,8 +78,9 @@ docker compose logs -f webapp   # 「Started WebApplicationKt」が出れば起�
 | AI のサーバー（`LISTA_AI_PROVIDER` で選んだもの。OpenAI 互換の API を持つローカル LLM などか、Claude API の `api.anthropic.com`（Anthropic PBC・米国）） | AI を設定し、Outlook のメールから追加画面を開いたときだけ | メールの件名・差出人の表示名（無ければメールアドレス）・受信日時・本文の先頭（OpenAI 互換の API は既定 3,000 字、Claude API は 30,000 字）。宛先・CC・添付ファイルは送りません。設定が空なら何も送りません |
 | ntfy のサーバー（`LISTA_NTFY_BASE_URL`） | 設定したときだけ。朝のまとめ・担当の知らせ | 通知の本文（タスク名・相手・期限など） |
 | 同じ LAN の IP メッセンジャー | 設定したときだけ（同梱の compose の既定では送りません） | 通知の本文と、在席の確認 |
+| 公開の認証局（Let's Encrypt など） | 同梱の https の入口を使い、証明書を自動で取る設定のときだけ | 証明書を取る名前（例: `lista.example.com`）と、手続きに要る値。名前は公開の記録に載ります |
 
-利用者のブラウザは、画面の部品を `cdn.jsdelivr.net`・`cdnjs.cloudflare.com`・`appsforoffice.microsoft.com`（Outlook アドインの中だけ）から読みます。業務のデータは送りません。
+利用者のブラウザが繋ぐのは、Lista とログインのプロバイダだけです。画面の部品は Lista に同梱しています。例外は Outlook アドインで、`appsforoffice.microsoft.com` から Microsoft の部品を読みます。業務のデータは送りません。
 
 ## 技術スタック
 

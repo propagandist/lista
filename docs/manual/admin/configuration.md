@@ -2,6 +2,8 @@
 
 `.env` に書いて、同梱の [compose.yaml](../files/compose.yaml) から Lista へ渡す値です。変えたら `docker compose up -d` で作り直してください。
 
+[setup.sh](../files/setup.sh) を同じフォルダーに置いて `sh setup.sh` を打つと、作り直す前に間違いを調べられます（[最短の起動](quickstart.md)）。`$` や `#` を含む値は、全体を `'` で囲んでください。
+
 ## 必須
 
 | 変数 | 意味 |
@@ -26,11 +28,23 @@
 | `LISTA_OIDC_LOGIN_LABEL` | `ログイン` | ログインのボタンの文言 |
 | `LISTA_OIDC_USERNAME_AS_EMAIL` | `false` | `email` クレームが無いとき、`preferred_username` をメールアドレスとして使います。Microsoft Entra ID のときだけ `true` |
 
+## https の入口
+
+同梱の Caddy を使うときだけの設定です（[リバースプロキシと https](reverse-proxy.md)）。
+
+| 変数 | 既定 | 意味 |
+|---|---|---|
+| `COMPOSE_PROFILES` | 空 | `https` を入れると、同梱の Caddy を起動します。同梱の ntfy も使うなら `https,ntfy` |
+| `LISTA_HTTPS_CERT` | `auto` | 証明書の形。`auto`（公開の認証局から自動で取る）・`files`（手持ちのファイル）・`internal`（Caddy が作る社内用の認証局） |
+| `LISTA_HTTPS_CERT_FILE` | 空 | `files` のときの証明書（PEM。中間証明書も続けて入れる）の場所 |
+| `LISTA_HTTPS_KEY_FILE` | 空 | `files` のときの秘密鍵（PEM）の場所 |
+| `LISTA_HTTPS_NTFY` | `false` | `true` にすると、同梱の ntfy も `LISTA_NTFY_PUBLIC_URL` の名前で出します |
+
 ## 通知
 
 | 変数 | 既定 | 意味 |
 |---|---|---|
-| `COMPOSE_PROFILES` | 空 | `ntfy` にすると、同梱の ntfy のサーバーを起動します |
+| `COMPOSE_PROFILES` | 空 | `ntfy` を入れると、同梱の ntfy のサーバーを起動します。カンマ区切りで複数を書けます |
 | `LISTA_NTFY_BASE_URL` | 空 | Lista が ntfy へ送るときの URL。空なら ntfy へは送らず、「自分の設定」にも出しません。同梱の ntfy なら `http://ntfy` |
 | `LISTA_NTFY_PUBLIC_URL` | 空 | 利用者が購読に使う URL（https）。画面に出します。空なら `LISTA_NTFY_BASE_URL` |
 | `LISTA_NTFY_TOKEN` | 空 | ntfy へ送るときのアクセストークン（`tk_` で始まる） |

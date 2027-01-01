@@ -15,7 +15,8 @@ Lista を自分の組織で動かす前に、全体の形と、用意するも�
 
 - Lista は 1 つのコンテナ（webapp）で動きます。毎月のシートの作成や朝のまとめのような定期処理も、このコンテナの中で動きます
 - データはすべて PostgreSQL に入ります。添付したファイルも DB に入ります。バックアップするのは DB だけです（[バックアップと復元](backup.md)）
-- Lista は 127.0.0.1 だけで待ち受けます。利用者は、同じホストのリバースプロキシを https で開きます（[リバースプロキシと https](reverse-proxy.md)）
+- Lista は 127.0.0.1 だけで待ち受けます。利用者は、同じホストの https の入口（リバースプロキシ）を開きます。入口は同梱のものも使えます（[リバースプロキシと https](reverse-proxy.md)）
+- 利用者のブラウザが繋ぐのは、Lista とログインのプロバイダだけです。画面の部品も Lista に同梱しています（Outlook のアドインを除きます）
 - 配布元へは何も送りません。外への通信の一覧は [データの送り先](data-flows.md) にあります
 - 同梱の compose を使わず、コンテナの PaaS に置くときの条件は [コンテナの PaaS で動かす](paas.md) にあります（配布元では動作を確かめていません）
 
@@ -25,8 +26,8 @@ Lista を自分の組織で動かす前に、全体の形と、用意するも�
 |---|---|---|
 | Docker と Docker Compose | 必須 | `docker compose` が動くこと。イメージは `ghcr.io/propagandist/lista` から取得します |
 | メモリ | 必須 | Lista に 512 MB ほど、PostgreSQL に 100 MB ほどを見込んでください（下の「メモリ」） |
-| OIDC のプロバイダ | 必須 | Microsoft Entra ID・Keycloak など、OpenID Connect でログインできるもの（[ログインの設定](oidc.md)） |
-| https のリバースプロキシと証明書 | 必須 | ブラウザが信頼する証明書で https を出すもの。手元で試すだけなら要りません |
+| OIDC のプロバイダ | 必須 | Microsoft Entra ID（Microsoft 365）・Google Workspace・Keycloak など、OpenID Connect でログインできるもの（[ログインの設定](oidc.md)） |
+| https の入口（リバースプロキシ）と証明書 | 必須 | ブラウザが信頼する証明書で https を出すもの。入口が無ければ、同梱の Caddy を `.env` で有効にできます（[リバースプロキシと https](reverse-proxy.md)）。手元で試すだけなら要りません |
 | IP メッセンジャー | 任意 | 朝のまとめと担当の通知を、各 PC の IP メッセンジャーへ送ります（[通知の設定](notifications.md)） |
 | ntfy のサーバー | 任意 | 同じ通知を、スマートフォンや PC の ntfy アプリへ送ります。同梱の compose で立てられます |
 | AI のサーバー | 任意 | Outlook のメールから、AI が突発タスクを下書きします。OpenAI 互換の API を持つサーバー（Ollama などで立てたローカル LLM）か、Claude API の鍵のどちらか（[AI の下書き](ai.md)） |

@@ -94,7 +94,7 @@ docker compose -f compose.yaml -f compose.ipmsg.yaml up -d
    docker compose up -d webapp
    ```
 
-4. リバースプロキシで `https://ntfy.example.com` を `http://127.0.0.1:2586` へ転送します。**ntfy には WebSocket の転送が要ります**（アプリが通知を待つ接続に使います）。Caddy なら `reverse_proxy 127.0.0.1:2586` で足ります
+4. 同梱の https の入口を使っているなら、`.env` を `COMPOSE_PROFILES=https,ntfy` と `LISTA_HTTPS_NTFY=true` にして `docker compose up -d` を打ちます（[リバースプロキシと https](reverse-proxy.md)）。自分のリバースプロキシなら、`https://ntfy.example.com` を `http://127.0.0.1:2586` へ転送します。**ntfy には WebSocket の転送が要ります**（アプリが通知を待つ接続に使います）。Caddy なら `reverse_proxy 127.0.0.1:2586` で足ります
 
 ### 確かめ方
 

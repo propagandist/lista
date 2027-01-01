@@ -6,7 +6,7 @@ Lista の配布用のリポジトリ（public）。**ソースコードは置か
 
 | ファイル | 正本 |
 |---|---|
-| `docs/manual/`・直下の `compose.yaml`・`compose.ipmsg.yaml`・`compose.trial.yaml`・`lista.env.example` | `lista-internal` の `docs/manual/`（同じ版のタグから写す。ここで直さない） |
+| `docs/manual/`・直下の `compose.yaml`・`compose.ipmsg.yaml`・`compose.trial.yaml`・`lista.env.example`・`Caddyfile`・`setup.sh`・`entra-register.sh` | `lista-internal` の `docs/manual/`（同じ版のタグから写す。ここで直さない） |
 | `README.md`・`LICENSE`・`THIRD-PARTY-NOTICES.md`・`docs/release-check.md`・`icon.png` | このリポジトリ |
 
 - 版を出すときは [docs/release-check.md](docs/release-check.md) を上から順に通す。イメージ（`ghcr.io/propagandist/lista`）は、確かめてから公開する

@@ -10,27 +10,27 @@ Lista が外へ送るものの一覧です。**配布元（Lista を配ってい
 | AI のサーバー（`LISTA_AI_PROVIDER` で選んだもの。下を参照） | 利用者が Outlook のメールから追加画面を開いたときだけ | メールの件名・差出人の表示名（無ければメールアドレス）・受信日時・本文の先頭（OpenAI 互換の API は 3,000 字、Claude API は 30,000 字） | 選んだほうの URL か鍵を空にする |
 | ntfy のサーバー（`LISTA_NTFY_BASE_URL`） | 朝のまとめ・担当の知らせ・テスト送信のとき | 通知の本文（タスク名・相手・期限・サブタスク名・担当にした人の氏名・Lista の URL） | `LISTA_NTFY_BASE_URL` を空にする |
 | 各 PC の IP メッセンジャー（LAN の中・UDP 2425・暗号化なし） | 同上。在席の確認は 8〜18 時の毎時 | 通知の本文（同上）。在席の確認には Lista の名乗りだけ | ホストのネットワークで動かさない（同梱の compose の既定） |
+| 公開の認証局（Let's Encrypt など。同梱の入口を `LISTA_HTTPS_CERT=auto` で使うとき） | 証明書を取るときと、更新するとき | 証明書を取る名前（例: `lista.example.com`）と、手続きに要る値。名前は公開の記録に載ります | 同梱の入口を使わないか、`LISTA_HTTPS_CERT` を `files` か `internal` にする |
 | PostgreSQL | 常に | Lista のすべてのデータ | — |
 
 - AI のサーバーは、`LISTA_AI_PROVIDER` が `openai-compatible` なら `LISTA_AI_OPENAI_BASE_URL` で設定したサーバー（組織で立てたローカル LLM など）、`anthropic` なら `api.anthropic.com`（Anthropic PBC・米国）です。組織の中に立てたサーバーを指せば、メールは組織の外へ出ません
 - AI へ送るものと送らないものの詳しい区別は [AI の下書き](ai.md) にあります
 - ntfy を自前で立てる場合、通知は自分のサーバーの外へ出ません。ntfy の設定で iPhone 向けの中継（`NTFY_UPSTREAM_BASE_URL`）を入れると、ntfy.sh へメッセージの ID のハッシュが渡ります。本文は渡りません。同梱の compose には入れていません
-- イメージの取得（`docker compose pull`）では、`ghcr.io`（GitHub）からダウンロードします。PostgreSQL と ntfy のイメージは Docker Hub からです
+- イメージの取得（`docker compose pull`）では、`ghcr.io`（GitHub）からダウンロードします。PostgreSQL・ntfy・Caddy のイメージは Docker Hub からです
 - [お試し版](trial.md) のログインは、同じ PC の中の見本のサーバー（Dex。イメージは `ghcr.io` から）で行います。外のログインのプロバイダへは繋ぎません
 
 ## 利用者のブラウザが読みに行くもの
 
-画面の見た目と操作の部品を、次の配信元から読みます。読むときに、利用者の IP アドレスなどが配信元に伝わります。業務のデータは送りません。
+画面は、Lista 自身とログインのプロバイダのほかへは繋ぎません。画面の見た目と操作に使う部品（Bootstrap・Bootstrap Icons・flatpickr・SortableJS）は Lista に同梱しています。
+
+例外は Outlook のアドインです。[アドイン](outlook-addin.md)を入れた人の Outlook だけが、次の配信元から読みます。
 
 | 配信元 | 読むもの | どこで |
 |---|---|---|
-| `cdn.jsdelivr.net` | Bootstrap（画面の部品）・Bootstrap Icons | すべての画面 |
-| `cdn.jsdelivr.net` | flatpickr（月と日付を選ぶ部品） | 月の記録・タスクの入力画面・休日 |
-| `cdnjs.cloudflare.com` | SortableJS（ドラッグで並べ替える部品） | タスクとテンプレートの入力画面・テンプレートの一覧 |
-| `appsforoffice.microsoft.com` | Office.js | Outlook のアドインの中だけ |
+| `appsforoffice.microsoft.com` | Office.js（Outlook のアドインに要る Microsoft の部品） | Outlook のアドインの中だけ |
 
-- どれも版を固定し、中身のハッシュ（integrity）を照らして読みます
-- 利用者の端末からこれらの配信元へ出られないと、画面の見た目と操作が崩れます
+- 読むときに、利用者の IP アドレスなどが Microsoft に伝わります。Lista のデータは送りません
+- 0.15.0 までの版は、画面の部品を `cdn.jsdelivr.net` と `cdnjs.cloudflare.com` から読みます。通信を許可していたなら、版を上げた後は外せます
 
 ## Lista の中に残るもの
 

@@ -1,6 +1,12 @@
 # 困ったとき（管理者向け）
 
-まずログを見てください。compose のフォルダーで次を打つと、Lista のログが出ます。
+起動しない・ログインできないときは、まず設定を調べてください。[setup.sh](../files/setup.sh) を `.env` と同じフォルダーに置いて次を打つと、URL の形・issuer の食い違い・ポートの空きなどを調べ、直し方を出します。`.env` の中身は変えません。
+
+```bash
+sh setup.sh
+```
+
+次に、ログを見てください。compose のフォルダーで次を打つと、Lista のログが出ます。
 
 ```bash
 docker compose logs --tail 200 webapp
@@ -15,6 +21,14 @@ docker compose logs --tail 200 webapp
 ### `required variable ... is missing a value` と出て、何も起動しない
 
 `.env` の必須の値が空です。メッセージに出た変数を入れてください（[設定の一覧](configuration.md)）。
+
+### `sh setup.sh` が「前に動かした Lista のデータ（ボリューム lista_pgdata）が残っています」と出て止まる
+
+`.env` が無いのに、DB のデータが残っています。DB のパスワードは前の `.env` にしかないので、新しく作ると、そのデータを開けなくなります。前の `.env` を戻してください。戻せず、データも要らないときだけ、`docker volume rm lista_pgdata` でデータを消してからやり直します（元に戻せません）。
+
+### `port is already allocated` や `address already in use`
+
+ホストのポートを、ほかのソフトウェアが使っています。`.env` の `LISTA_PORT` に空いている番号を入れてください。`http://localhost:8080` で試しているなら、`LISTA_BASE_URL` と IdP のリダイレクト URI のポートも同じ番号にします。80 か 443 のときは、下の「https で開けない」を見てください。
 
 ### `Unable to resolve Configuration with the provided Issuer of "..."`
 
@@ -58,6 +72,19 @@ IdP でのサインインはできていますが、Lista が通していませ�
 
 http で開いています。Lista の Cookie は https（と `localhost`）でしか送られません。https で開いてください。
 
+## https で開けない（同梱の入口）
+
+`docker compose ps -a caddy` で状態を、`docker compose logs --tail 50 caddy` でログを見てください。
+
+- **`bind source path does not exist: .../Caddyfile`**: [Caddyfile](../files/Caddyfile) が `compose.yaml` の隣にありません
+- **`address already in use` や `port is already allocated`**: ホストの 80 か 443 を、ほかのソフトウェアが使っています。すでに入口があるなら、同梱の入口は使わず、その入口から転送してください（[リバースプロキシと https](reverse-proxy.md)）
+- **`permission denied` や `cannot expose privileged port`**: rootless の Docker が、80 と 443 を使えません（[リバースプロキシと https](reverse-proxy.md)）
+- **`... を https:// で始まる URL にしてください`**: ログに出た変数を、利用者が開く https の URL にします
+- **`File to import not found: cert-...`**: `LISTA_HTTPS_CERT` は `auto`・`files`・`internal` のどれかにします
+- **`failed to find any PEM data in certificate input`**: `files` のときの `LISTA_HTTPS_CERT_FILE` か `LISTA_HTTPS_KEY_FILE` が空か、PEM 形式ではありません
+- **ブラウザに「この接続ではプライバシーが保護されません」などと出る**: `internal` のルート証明書が、その端末に入っていません。`auto` なら、証明書が取れていません。ログの `"level":"error"` の行を見て、名前がインターネットから引けることと、外から 80 か 443 に届くことを確かめてください
+- **`502` になる**: Lista が起動の途中か、止まっています。`docker compose logs --tail 200 webapp` を見てください
+
 ## 通知が届かない
 
 まず、その人の「自分の設定」で「テスト送信」を押し、画面に出る結果を見てください。
@@ -77,7 +104,11 @@ IP メッセンジャーで誰も「在席」にならないとき:
 
 ### 画面の見た目が崩れる、ボタンが動かない
 
-利用者の端末から、画面の部品の配信元（`cdn.jsdelivr.net`・`cdnjs.cloudflare.com`）へ出られていない可能性があります（[データの送り先](data-flows.md)）。
+画面の部品は、Lista の `/webjars/`・`/css/`・`/js/` から読みます。次の順に確かめてください。
+
+1. ブラウザで再読み込みをします（Windows は Ctrl + F5、Mac は Command + Shift + R）
+2. 直らなければ、リバースプロキシが Lista のすべてのパスを通しているか、応答の中身を書き換えていないかを見ます。書き換えられた部品は、ブラウザが読み込みを拒みます
+3. フッターの版が 0.15.0 以前なら、部品を外の配信元（`cdn.jsdelivr.net`・`cdnjs.cloudflare.com`）から読んでいます。利用者の端末からの通信を許可するか、[版を上げます](upgrade.md)
 
 ### 今月のシートが無い
 

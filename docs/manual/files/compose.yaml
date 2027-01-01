@@ -1,11 +1,12 @@
 # Lista を Docker Compose で動かす（導入・運用ガイド: docs/manual/admin/quickstart.md）
 #
 # 使い方:
-#   1. このファイルと lista.env.example を同じフォルダーに置く
-#   2. lista.env.example を .env という名前で写し、値を入れる
+#   1. このファイルと lista.env.example・setup.sh を同じフォルダーに置く
+#   2. sh setup.sh の質問に答えて .env を作る（lista.env.example を .env という名前で写し、値を入れてもよい）
 #   3. docker compose up -d
 #
-# - Lista は 127.0.0.1:8080 にだけ出す. 利用者の入口は、同じホストのリバースプロキシ（https）にする
+# - Lista は 127.0.0.1:8080 にだけ出す. 利用者の入口は、同じホストのリバースプロキシ（https）にする.
+#   入口が無ければ、.env の COMPOSE_PROFILES=https で同梱の Caddy を使える（docs/manual/admin/reverse-proxy.md）
 # - データはすべて PostgreSQL（名前つきボリューム pgdata）に入る. バックアップするのはこれだけ
 # - IP メッセンジャーの在席で朝のまとめを送るときは、compose.ipmsg.yaml を重ねる（docs/manual/admin/notifications.md）
 name: lista
@@ -93,6 +94,53 @@ services:
     volumes:
       - ntfy:/var/lib/ntfy
 
+  # https の入口（Caddy. 任意）. .env の COMPOSE_PROFILES=https で起動する. 同じフォルダーに Caddyfile が要る.
+  # 設定の手順は docs/manual/admin/reverse-proxy.md. すでに入口（リバースプロキシ）があるなら使わない
+  caddy:
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    restart: unless-stopped
+    profiles: [https]
+    depends_on:
+      - webapp
+    # http の URL のまま起動すると、暗号化しない入口が開いてしまうので止める
+    command:
+      - sh
+      - -ec
+      - |
+        check() {
+          case "$$2" in
+            https://*) ;;
+            *) echo "$$1 を https:// で始まる URL にしてください（今の値: $$2）" >&2; exit 1 ;;
+          esac
+        }
+        check LISTA_BASE_URL "$$LISTA_BASE_URL"
+        if [ "$$LISTA_HTTPS_NTFY" = true ]; then check LISTA_NTFY_PUBLIC_URL "$$LISTA_NTFY_PUBLIC_URL"; fi
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    environment:
+      LISTA_BASE_URL: ${LISTA_BASE_URL:?.env の LISTA_BASE_URL を入れてください}
+      LISTA_UPSTREAM: webapp:8080
+      LISTA_HTTPS_CERT: ${LISTA_HTTPS_CERT:-auto}
+      LISTA_HTTPS_NTFY: ${LISTA_HTTPS_NTFY:-false}
+      LISTA_NTFY_PUBLIC_URL: ${LISTA_NTFY_PUBLIC_URL:-}
+      NTFY_UPSTREAM: ntfy:80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Caddyfile を置き忘れたとき、空のフォルダーを作らずにエラーで止める
+      - type: bind
+        source: ./Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
+      # 手持ちの証明書（LISTA_HTTPS_CERT=files のとき）. 使わないときは、必ずある Caddyfile を代わりに渡す
+      - ${LISTA_HTTPS_CERT_FILE:-./Caddyfile}:/certs/fullchain.pem:ro
+      - ${LISTA_HTTPS_KEY_FILE:-./Caddyfile}:/certs/privkey.pem:ro
+      # 取った証明書と、その鍵. 消すと取り直しになる
+      - caddy:/data
+
 volumes:
   pgdata:
   ntfy:
+  caddy:

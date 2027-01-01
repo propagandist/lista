@@ -4,34 +4,49 @@ Docker Compose で Lista を起動し、最初の利用者でログインする�
 
 画面を見てみたいだけなら、先に [お試し版](trial.md) をどうぞ。ここから先の登録や設定は要りません。
 
-## 1. ログインのプロバイダに Lista を登録する
+## 1. ファイルを置く
 
-使う IdP に、Lista をアプリ（OIDC のクライアント）として登録します。手順は [ログインの設定](oidc.md) にあります。ここで決める値は次の 4 つです。
-
-| 値 | 手元で試すときの例 |
-|---|---|
-| リダイレクト URI | `http://localhost:8080/login/oauth2/code/oidc` |
-| issuer の URI | `https://login.microsoftonline.com/<テナント ID>/v2.0` |
-| クライアント ID | IdP が発行した値 |
-| クライアントシークレット | IdP が発行した値 |
-
-## 2. ファイルを置く
-
-空のフォルダーを作り、次の 2 つを置きます。
+空のフォルダーを作り、次の 3 つを置きます。
 
 - [compose.yaml](../files/compose.yaml)
-- [lista.env.example](../files/lista.env.example) を `.env` という名前で写したもの
+- [lista.env.example](../files/lista.env.example): 設定（`.env`）のひな形
+- [setup.sh](../files/setup.sh): 質問に答えると `.env` を作り、間違いを調べるスクリプト
+
+同梱の https の入口も使うなら、[Caddyfile](../files/Caddyfile) も置きます。最初に手元で試す間は要りません。
+
+## 2. 質問に答えて `.env` を作る
+
+ファイルを置いたフォルダーで、次を打ちます。
 
 ```bash
-mkdir lista && cd lista
-# compose.yaml と lista.env.example をここへ置いてから
+sh setup.sh
+```
+
+次の順に尋ねるので、最初は「この PC のブラウザだけ」を選んでください。
+
+1. どこから開くか
+2. IdP への登録。画面に出るリダイレクト URI を写し、Lista をアプリとして登録します。手順は [ログインの設定](oidc.md) にあります。Microsoft Entra ID なら、[entra-register.sh](../files/entra-register.sh) でまとめて登録することもできます
+3. IdP の値。クライアント ID とクライアントシークレットに加え、Microsoft Entra ID ではテナント ID、Google Workspace と Entra 以外では issuer を答えます
+4. 最初にログインする人のメールアドレス。この人が管理者になります。2 人目からは画面で登録します
+
+終わると `.env` ができ、続けて間違いを調べます。`NG` と出たら、書かれた直し方のとおりに `.env` を直し、もう一度 `sh setup.sh` を打ってください。
+
+- **`.env` があるときは、調べるだけで中身を変えません。** 設定を変えた後の確かめにも使えます
+- DB のパスワードは自動で作り、`.env` に入れます。**`.env` を失うとデータを開けなくなる**ので、安全な場所に控えてください
+- 調べるのは、必須の値・URL の形・IdP の設定（issuer が一致するか）・ポートの空きなどです。クライアント ID とシークレットが正しいか、リダイレクト URI が登録されているかは、ログインするまで分かりません
+- スクリプトは Lista を起動しません。外への通信は、IdP の公開の設定を読みに行くことだけです。調べるのに `curl` を使います（無ければ、その項目を飛ばします）
+- Linux の `sh` で動きます。配布元では、macOS と Windows では確かめていません。Windows では WSL の中で動かすか、次の方法で書いてください
+
+## 3. スクリプトを使わないとき
+
+2 の代わりに、ひな形を写して自分で値を入れることもできます。スクリプトで `.env` を作ったら、4 へ進んでください。
+
+```bash
 cp lista.env.example .env
 chmod 600 .env
 ```
 
-## 3. `.env` に値を入れる
-
-必須の値を入れます。
+IdP に Lista を登録し（[ログインの設定](oidc.md)。リダイレクト URI は `http://localhost:8080/login/oauth2/code/oidc`）、必須の値を入れます。
 
 ```bash
 LISTA_VERSION=<使う版>
@@ -45,7 +60,8 @@ LISTA_INITIAL_ACCOUNT_EMAIL=<最初にログインする人のメールアドレ
 
 - `LISTA_VERSION` には、Releases に出ている版を入れます
 - Microsoft Entra ID のときは、`LISTA_OIDC_USERNAME_AS_EMAIL=true` も入れます（[ログインの設定](oidc.md)）
-- `LISTA_INITIAL_ACCOUNT_EMAIL` は、利用者が 1 人もいないときだけ使われます。2 人目からは画面で登録します
+- `LISTA_INITIAL_ACCOUNT_EMAIL` は、利用者が 1 人もいないときだけ使われます
+- `$` や `#` を含む値は、全体を `'` で囲みます。囲まないと、値の一部が欠けることがあります
 - ほかの項目は [設定の一覧](configuration.md) にあります
 
 ## 4. 起動する
@@ -83,8 +99,8 @@ Started WebApplicationKt in ... seconds
 
 手元の `http://localhost:8080` は、そのホストのブラウザからしか開けません。利用者が開けるようにするには、次の 2 つが要ります。
 
-1. [リバースプロキシと https](reverse-proxy.md) で、`https://lista.example.com` のような URL を用意する
-2. IdP のリダイレクト URI に `https://lista.example.com/login/oauth2/code/oidc` を足し、`.env` の `LISTA_BASE_URL` をその URL に変えて、`docker compose up -d` で作り直す
+1. [リバースプロキシと https](reverse-proxy.md) で、`https://lista.example.com` のような URL を用意する。入口がまだ無ければ、同梱のものを `.env` で有効にできます
+2. IdP のリダイレクト URI に `https://lista.example.com/login/oauth2/code/oidc` を足し、`.env` の `LISTA_BASE_URL` をその URL に変える。`sh setup.sh` で間違いを調べてから、`docker compose up -d` で作り直す
 
 ## 止める・消す
 

@@ -20,6 +20,15 @@ services:
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${LISTA_PORT:-8080}"]
 
+  # 同梱の https の入口も、ホストのネットワークで動かす（bridge からは 127.0.0.1 の Lista に届かないため）
+  caddy:
+    profiles: [https]
+    network_mode: host
+    ports: !reset []
+    environment:
+      LISTA_UPSTREAM: 127.0.0.1:${LISTA_PORT:-8080}
+      NTFY_UPSTREAM: 127.0.0.1:${LISTA_NTFY_PORT:-2586}
+
   db:
     ports:
       - "127.0.0.1:${LISTA_DB_PORT:-15432}:5432"

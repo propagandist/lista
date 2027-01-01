@@ -2,7 +2,7 @@
 
 `ghcr.io/propagandist/lista` のイメージに含まれる、PROPAGANDIST 株式会社 以外が権利を持つソフトウェアの一覧です。それぞれのライセンスに従います。[LICENSE](LICENSE) の制限は、ここに挙げたソフトウェアには掛かりません（LICENSE 第 5 条）。
 
-この一覧は、公開する版のイメージから作ります（[docs/release-check.md](docs/release-check.md)）。この版は 0.15.0 の中身で作りました。
+この一覧は、公開する版のイメージから作ります（[docs/release-check.md](docs/release-check.md)）。この版は 0.16.0 の中身で作りました。
 
 ## OS と Java の実行環境
 
@@ -255,7 +255,7 @@
 - `ch.qos.logback:logback-classic:1.6.8`
 - `ch.qos.logback:logback-core:1.6.8`
 
-#### MIT（7 件）
+#### MIT（11 件）
 
 - `com.anthropic:anthropic-java-client-okhttp:2.71.0`
 - `com.anthropic:anthropic-java-core:2.71.0`
@@ -264,6 +264,12 @@
 - `org.checkerframework:checker-qual:3.55.1`
 - `org.slf4j:jul-to-slf4j:2.0.20`
 - `org.slf4j:slf4j-api:2.0.20`
+- `org.webjars.npm:bootstrap-icons:1.11.3`
+- `org.webjars.npm:bootstrap:5.3.0`
+- `org.webjars.npm:flatpickr:4.6.13`
+- `org.webjars.npm:sortablejs:1.15.7`
+
+`org.webjars.npm` の 4 件は、ブラウザが読む画面の部品（Bootstrap・Bootstrap Icons・flatpickr・Sortable）です。Bootstrap の `bootstrap.bundle.min.js` は Popper（`@popperjs/core`。MIT）を含みます。Popper のライセンスの本文は、イメージの `/opt/lista/app.jar` の中の `BOOT-INF/classes/licenses/popper-LICENSE.md` にあります。
 
 #### MIT-0（1 件）
 
@@ -275,10 +281,6 @@
 
 ## イメージに含まれず、ブラウザが読むもの
 
-次のものは、利用者のブラウザが CDN から読みます。イメージには含まれません（README「外へ送るもの」）。
+次のものは、利用者のブラウザが配信元から読みます。イメージには含まれません（README「外へ送るもの」）。
 
-- Bootstrap 5.3.0（MIT）
-- Bootstrap Icons 1.11.3（MIT）
-- flatpickr 4.6.13（MIT）
-- Sortable 1.15.7（MIT）
 - Office.js（Microsoft。Outlook アドインの画面だけ）

@@ -1,0 +1,38 @@
+# https の入口（Caddy）の設定（導入・運用ガイド: docs/manual/admin/reverse-proxy.md）.
+# compose.yaml と同じフォルダーに置く. 値は .env で決めるので、このファイルは書き換えなくてよい.
+{
+	# 設定を外から変える口（ポート 2019）を開けない
+	admin off
+	servers {
+		# HTTP/3 は使わない（UDP 443 を開けなくて済む）
+		protocols h1 h2
+	}
+}
+
+# 証明書の用意のしかた（.env の LISTA_HTTPS_CERT）
+(cert-auto) {
+	# 何も書かなければ、Caddy が Let's Encrypt などから取り、更新もする
+}
+(cert-files) {
+	tls /certs/fullchain.pem /certs/privkey.pem
+}
+(cert-internal) {
+	tls internal
+}
+
+# Lista. X-Forwarded-Proto・X-Forwarded-Host は Caddy が付ける. 外から届いた同じ名前のヘッダーは捨てる
+{$LISTA_BASE_URL} {
+	import cert-{$LISTA_HTTPS_CERT}
+	reverse_proxy {$LISTA_UPSTREAM}
+}
+
+# ntfy（.env の LISTA_HTTPS_NTFY=true のときだけ）
+(ntfy-false) {
+}
+(ntfy-true) {
+	{$LISTA_NTFY_PUBLIC_URL} {
+		import cert-{$LISTA_HTTPS_CERT}
+		reverse_proxy {$NTFY_UPSTREAM}
+	}
+}
+import ntfy-{$LISTA_HTTPS_NTFY}

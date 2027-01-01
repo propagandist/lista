@@ -8,13 +8,13 @@
 
 **★ 2 回目の版からは、ワークフローの push がそのまま公開になる。** パッケージは 0.9.2 で public にしてあるので、push が終わった時点で、ログインせずに `docker pull` が通る（2026-11-13 実測。0.10.0）。だから、流す前に、同じコミットから手元で作った jar で §1〜3 を回す（propagandist/lista-internal#157）。初めての版（パッケージを public にする前）は、この段を飛ばして、上から順に通せばよい。
 
-- [ ] `lista-internal` の `docs/manual/files/compose.trial.yaml` の版を、出す版に上げて develop に入れる。違うと、ワークフローが配る用のイメージを作らずに落ちる
+- [ ] `lista-internal` の `docs/manual/files/compose.trial.yaml` の版と `setup.sh` の `LISTA_RELEASE` を、出す版に上げて develop に入れる。違うと、ワークフローが配る用のイメージを作らずに落ちる
 - [ ] `lista-internal` の develop の先頭に注釈つきタグを打つ。まだ流さない
 - [ ] 2 回目の版から: `lista-internal` の同じタグを手元で checkout し、`./gradlew :components:webapp:bootJar` で jar を作る。その jar で、§1 の空の DB・jar の中の社内の値・秘密と、§3 の `BOOT-INF/lib/` の数と GPL・LGPL・AGPL を回す。§2 は前の版のタグからの差分で見る。イメージでしか見られないもの（§1 のラベル、§3 の Typst の版と `/usr/share/doc/typst/`）は、push の後に回す
 - [ ] `gh workflow run release.yml --ref develop -f distribute=true` で流す。版がタグちょうど（`x.y.z`）でなければ、ワークフローが push せずに落ちる
 - [ ] Summary に `ghcr.io/propagandist/lista:<版>`（linux/amd64・linux/arm64）が出ていること
 - [ ] push が `denied` で落ちたら: パッケージの設定の「Manage Actions access」に `lista-internal` が Write で入っているかを見る（2026-11-12 に足した）。入っていれば、失敗したジョブを流し直す（下の ★）
-- [ ] このリポジトリの `docs/manual/` と、直下の `compose.yaml`・`compose.ipmsg.yaml`・`compose.trial.yaml`・`lista.env.example` を、`lista-internal` の同じタグの `docs/manual/` から写し直す（`git archive <版> docs/manual`）
+- [ ] このリポジトリの `docs/manual/` と、直下の `compose.yaml`・`compose.ipmsg.yaml`・`compose.trial.yaml`・`lista.env.example`・`Caddyfile`・`setup.sh`・`entra-register.sh` を、`lista-internal` の同じタグの `docs/manual/` から写し直す（`git archive <版> docs/manual`）
 
 ## 1. イメージに社内のデータが入っていないか
 
@@ -26,7 +26,7 @@
 
 ## 2. 外へ送る先が README と合っているか
 
-- [ ] 前の版から、外へ送る先（ログインのプロバイダ・Anthropic・ntfy・IP メッセンジャー・CDN）が増えていないこと。増えたら、公開する前に README「外へ送るもの」・マニュアルの「データの送り先」・画面の表示を直す
+- [ ] 前の版から、外へ送る先（ログインのプロバイダ・Anthropic・ntfy・IP メッセンジャー・公開の認証局・ブラウザが読む外の配信元）が増えていないこと。増えたら、公開する前に README「外へ送るもの」・マニュアルの「データの送り先」・画面の表示を直す
 - [ ] AI へ送る項目（件名・差出人の表示名・受信日時・本文の先頭。OpenAI 互換の API は 3,000 字、Claude API は 30,000 字）が変わっていないこと。変わったら同じく直す
 
 ## 3. 第三者のソフトウェアの一覧
@@ -38,7 +38,8 @@
 
 ## 4. 手順どおりに動くか
 
-- [ ] このリポジトリを別の場所に clone し、README「使い方」のとおりに打って、ログインのプロバイダでログインできること（`.env` の `LISTA_VERSION` を出す版にする）
+- [ ] 前の版の `compose.yaml`・`.env`・データのまま、`LISTA_VERSION` だけを上げて動くこと。動かなければ、要る手順をリリースノートに書く
+- [ ] このリポジトリを別の場所に clone し、README「使い方」のとおりに打って、ログインのプロバイダでログインできること（`setup.sh` が作る `.env` の `LISTA_VERSION` が、出す版であること）
 - [ ] 同じ clone で、README「まず試す」のとおりに打って、お試し版が出す版で動き、見本のテンプレートを入れるとホームに仕事が並ぶこと
 - [ ] `docker buildx imagetools inspect ghcr.io/propagandist/lista:<版>` に、`linux/amd64` と `linux/arm64` の両方があること
 
