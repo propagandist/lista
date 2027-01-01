@@ -8,6 +8,8 @@
 
 このリポジトリにあるのは、コンテナで動かすための compose とマニュアルだけです。ソースコードは公開していません。イメージは `ghcr.io/propagandist/lista` から取得します（`linux/amd64`・`linux/arm64`）。
 
+できることと導入の流れは、[Lista ご案内（PDF・15 ページ）](https://github.com/propagandist/lista/releases/download/0.16.0/lista-guide-0.16.0.pdf) にまとめてあります。導入を検討する人に、そのまま渡せます。
+
 ## なぜ作ったか
 
 PROPAGANDIST 株式会社 の社内では、毎月の事務作業を 1 枚の Excel で管理していました。毎月シートを手で複製し、月末・月初の期限を目で探していました。Excel は 1 人が手元で持つ前提なので、誰が担当で、いつ誰が済ませたかを共有できません。突発の作業は表に入らず、毎月の作業と混ざっていました。
