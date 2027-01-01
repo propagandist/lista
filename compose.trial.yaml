@@ -14,7 +14,7 @@ name: lista-trial
 services:
   webapp:
     # ★ 版はリリースのときに上げる（配布元の Release ワークフローが、出す版と同じかを確かめる）
-    image: ghcr.io/propagandist/lista:0.15.0
+    image: ghcr.io/propagandist/lista:0.16.0
     # login と同じネットワークで動かす. ログインの URL（http://localhost:5556/dex）が、ブラウザからも Lista からも同じになる
     network_mode: "service:login"
     depends_on:
